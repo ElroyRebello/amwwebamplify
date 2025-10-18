@@ -1,0 +1,85 @@
+{
+  "devweb": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-amw-devweb-3f402-authRole",
+      "UnauthRoleArn": "arn:aws:iam::023464933984:role/amplify-amw-devweb-3f402-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::023464933984:role/amplify-amw-devweb-3f402-authRole",
+      "Region": "ap-southeast-2",
+      "DeploymentBucketName": "amplify-amw-devweb-3f402-deployment",
+      "UnauthRoleName": "amplify-amw-devweb-3f402-unauthRole",
+      "StackName": "amplify-amw-devweb-3f402",
+      "StackId": "arn:aws:cloudformation:ap-southeast-2:023464933984:stack/amplify-amw-devweb-3f402/fbf4cab0-6ee7-11f0-a951-0208df6decf5",
+      "AmplifyAppId": "d3l7ixlo31if2x"
+    },
+    "categories": {
+      "function": {
+        "SendEmail": {
+          "sesEmail": "info@amomentwith.com",
+          "deploymentBucketName": "amplify-amw-devweb-3f402-deployment",
+          "s3Key": "amplify-builds/SendEmail-346d6250677a7775586f-build.zip"
+        },
+        "AMWSignUpPostConfirmation": {
+          "deploymentBucketName": "amplify-amw-devweb-3f402-deployment",
+          "s3Key": "amplify-builds/AMWSignUpPostConfirmation-6d457073782f626f6453-build.zip"
+        },
+        "DeleteUserData": {
+          "deploymentBucketName": "amplify-amw-devweb-3f402-deployment",
+          "s3Key": "amplify-builds/DeleteUserData-692b716d6330506c3934-build.zip"
+        },
+        "StorageStatistics": {
+          "deploymentBucketName": "amplify-amw-devweb-3f402-deployment",
+          "s3Key": "amplify-builds/StorageStatistics-733949395276415a4e34-build.zip"
+        }
+      },
+      "auth": {
+        "AMW": {}
+      },
+      "storage": {
+        "AMWs35e3d432e": {}
+      }
+    }
+  },
+  "amwwebdev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-amw-amwwebdev-c8aa1-authRole",
+      "UnauthRoleArn": "arn:aws:iam::023464933984:role/amplify-amw-amwwebdev-c8aa1-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::023464933984:role/amplify-amw-amwwebdev-c8aa1-authRole",
+      "Region": "ap-southeast-2",
+      "DeploymentBucketName": "amplify-amw-amwwebdev-c8aa1-deployment",
+      "UnauthRoleName": "amplify-amw-amwwebdev-c8aa1-unauthRole",
+      "StackName": "amplify-amw-amwwebdev-c8aa1",
+      "StackId": "arn:aws:cloudformation:ap-southeast-2:023464933984:stack/amplify-amw-amwwebdev-c8aa1/2c427c80-a9a8-11f0-b345-0acd0cdb4e83",
+      "AmplifyAppId": "d3l7ixlo31if2x",
+      "AuthTriggerTemplateURL": "https://s3.amazonaws.com/amplify-amw-amwwebdev-c8aa1-deployment/amplify-cfn-templates/auth/auth-trigger-cloudformation-template.json"
+    },
+    "categories": {
+      "auth": {
+        "amw22042d44": {}
+      },
+      "function": {
+        "StorageStatistics": {
+          "deploymentBucketName": "amplify-amw-amwwebdev-c8aa1-deployment",
+          "s3Key": "amplify-builds/StorageStatistics-434c2f3651445454574f-build.zip"
+        },
+        "DeleteUserData": {
+          "deploymentBucketName": "amplify-amw-amwwebdev-c8aa1-deployment",
+          "s3Key": "amplify-builds/DeleteUserData-55374141697148526b55-build.zip"
+        },
+        "AMWSignUpPostConfirmation": {
+          "deploymentBucketName": "amplify-amw-amwwebdev-c8aa1-deployment",
+          "s3Key": "amplify-builds/AMWSignUpPostConfirmation-6b707544366650627469-build.zip"
+        },
+        "amw22042d44PostConfirmation": {
+          "deploymentBucketName": "amplify-amw-amwwebdev-c8aa1-deployment",
+          "s3Key": "amplify-builds/amw22042d44PostConfirmation-5342572f714c63637047-build.zip"
+        }
+      },
+      "api": {
+        "amw": {}
+      },
+      "storage": {
+        "AMWStorage": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,341 @@
+# ============================================================================
+# A Moment With - Clean GraphQL Schema
+# Built from scratch with proper authorization and cascade deletion
+# ============================================================================
+
+# ============================================================================
+# USER MODEL
+# ============================================================================
+type User @model @auth(rules: [
+  { allow: owner, ownerField: "id", operations: [read, update, create] },
+  { allow: private, operations: [read] }
+]) {
+  id: ID! @auth(rules: [
+    { allow: owner, ownerField: "id", operations: [read] },
+    { allow: private, operations: [read] }
+  ])
+  name: String!
+  lastName: String
+  email: AWSEmail!
+  imageUrl: AWSURL
+  bio: String
+  funFacts: String
+  sharingMoments: String
+  isAccountProtected: Boolean
+  dateOfBirth: AWSDate
+  gender: String
+  userDevices: [UserDevice]
+
+  # Relationships
+  stories: [StoryMember] @hasMany(indexName: "byUserId", fields: ["id"])
+  taggedMoments: [Moment] @hasMany(indexName: "byTaggedUser", fields: ["id"])
+  emergency: Emergency @hasOne
+  storageStats: [StorageStatistics] @hasMany(indexName: "byUserId", fields: ["id"])
+}
+
+type UserDevice {
+  channelType: String
+  deviceToken: String
+}
+
+# ============================================================================
+# STORY MODEL
+# ============================================================================
+type Story @model @auth(rules: [
+  { allow: owner },
+  { allow: private, operations: [read, create] },
+  { allow: public, operations: [read] }
+]) {
+  id: ID!
+  title: String!
+  imageUrl: AWSURL
+  inviteCode: String! @index(name: "byInviteCode", queryField: "storyByInviteCode")
+  inviteCodeForOwner: String @index(name: "byInviteCodeForOwner", queryField: "storyByInviteCodeForOwner")
+  locked: Boolean
+
+  # Relationships
+  members: [StoryMember] @hasMany(indexName: "byStoryId", fields: ["id"])
+  chapters: [Chapter] @hasMany(indexName: "byStoryId", fields: ["id"])
+  sharedUrls: [SharedUrl] @hasMany(indexName: "byStoryId", fields: ["id"])
+}
+
+# ============================================================================
+# STORY MEMBER (Join Table)
+# ============================================================================
+type StoryMember @model @auth(rules: [
+  { allow: private }
+]) {
+  id: ID!
+  userId: ID! @index(name: "byUserId", sortKeyFields: ["storyId"])
+  storyId: ID! @index(name: "byStoryId", sortKeyFields: ["userId"])
+  role: String  # "owner", "editor", "viewer"
+
+  # Relationships
+  user: User @belongsTo(fields: ["userId"])
+  story: Story @belongsTo(fields: ["storyId"])
+}
+
+# ============================================================================
+# CHAPTER MODEL
+# ============================================================================
+type Chapter @model @auth(rules: [
+  { allow: owner },
+  { allow: private, operations: [read, create, delete] }
+]) {
+  id: ID!
+  title: String
+  imageUrl: AWSURL
+  order: Int @index(name: "byChapterOrder", queryField: "chapterByOrder")
+  isDefault: Boolean
+  storyId: ID! @index(name: "byStoryId")
+
+  # Relationships
+  story: Story @belongsTo(fields: ["storyId"])
+  moments: [Moment] @hasMany(indexName: "byChapterId", fields: ["id"])
+  questions: [Question] @hasMany(indexName: "byChapterId", fields: ["id"])
+  sharedUrls: [SharedUrl] @hasMany(indexName: "byChapterId", fields: ["id"])
+}
+
+# ============================================================================
+# MOMENT MODEL
+# ============================================================================
+type Moment @model @auth(rules: [
+  { allow: owner, ownerField: "userId" },
+  { allow: private, operations: [read, create, delete] }
+]) {
+  id: ID!
+  title: String
+  description: String
+  imageUrl: AWSURL
+  mediaId: String
+  order: Int @index(name: "byMomentOrder", queryField: "momentByOrder")
+  timestamp: AWSTimestamp
+  taggedUserId: ID @index(name: "byTaggedUser")
+  userId: String
+  chapterId: ID! @index(name: "byChapterId")
+  storyId: ID @index(name: "byStoryId")
+  reportedCount: Int
+
+  # Relationships
+  chapter: Chapter @belongsTo(fields: ["chapterId"])
+  taggedUser: User @belongsTo(fields: ["taggedUserId"])
+  media: Media @hasOne
+}
+
+# ============================================================================
+# MEDIA MODEL
+# ============================================================================
+type Media @model @auth(rules: [
+  { allow: private }
+]) {
+  id: ID!
+  parentId: String
+  imageUrl: AWSURL
+  videoUrl: AWSURL
+  mediaSizeMegaBytes: Float
+  isVideo: Boolean
+  timestamp: AWSTimestamp
+}
+
+# ============================================================================
+# QUESTION MODEL
+# ============================================================================
+type Question @model @auth(rules: [
+  { allow: private }
+]) {
+  id: ID!
+  title: String!
+  userId: String
+  toUserId: String
+  timestamp: AWSTimestamp
+  chapterId: ID! @index(name: "byChapterId")
+  answerId: ID
+
+  # Relationships
+  chapter: Chapter @belongsTo(fields: ["chapterId"])
+  answer: Answer @hasOne
+}
+
+# ============================================================================
+# ANSWER MODEL
+# ============================================================================
+type Answer @model @auth(rules: [
+  { allow: private }
+]) {
+  id: ID!
+  text: String!
+  userId: String
+  questionId: ID!
+
+  # Relationships
+  attachments: [Attachment] @hasMany(indexName: "byAnswerId", fields: ["id"])
+}
+
+# ============================================================================
+# ATTACHMENT MODEL
+# ============================================================================
+type Attachment @model @auth(rules: [
+  { allow: private }
+]) {
+  id: ID!
+  parentId: String
+  userId: String
+  elementId: String
+  type: String
+  timestamp: AWSTimestamp
+  answerId: ID! @index(name: "byAnswerId")
+
+  # Relationships
+  answer: Answer @belongsTo(fields: ["answerId"])
+  media: Media @hasOne
+}
+
+# ============================================================================
+# SHARED URL MODEL
+# ============================================================================
+type SharedUrl @model @auth(rules: [
+  { allow: private }
+]) {
+  id: ID!
+  url: AWSURL!
+  isReady: Boolean
+  timestamp: AWSTimestamp
+  userId: ID
+  chapterId: ID @index(name: "byChapterId", sortKeyFields: ["timestamp"])
+  storyId: ID @index(name: "byStoryId", sortKeyFields: ["timestamp"])
+
+  # Relationships
+  chapter: Chapter @belongsTo(fields: ["chapterId"])
+  story: Story @belongsTo(fields: ["storyId"])
+}
+
+# ============================================================================
+# EMERGENCY CONTACT MODEL
+# ============================================================================
+type Emergency @model @auth(rules: [
+  { allow: owner, ownerField: "userId" },
+  { allow: private, operations: [read] }
+]) {
+  id: ID!
+  userId: ID! @auth(rules: [
+    { allow: owner, ownerField: "userId", operations: [read, delete] },
+    { allow: private, operations: [read] }
+  ])
+  firstName: String!
+  lastName: String!
+  contact: String!
+  email: AWSEmail
+
+  # Relationships
+  user: User @belongsTo(fields: ["userId"])
+}
+
+# ============================================================================
+# STORAGE STATISTICS MODEL
+# ============================================================================
+type StorageStatistics @model @auth(rules: [
+  { allow: private }
+]) {
+  id: ID!
+  fileSize: String
+  s3Key: String!
+  timestamp: AWSTimestamp
+  userId: ID! @index(name: "byUserId")
+
+  # Relationships
+  user: User @belongsTo(fields: ["userId"])
+}
+
+# ============================================================================
+# NOTIFICATION MODEL
+# ============================================================================
+type Notification @model @auth(rules: [
+  { allow: owner, ownerField: "toUserId" },
+  { allow: private, operations: [create] }
+]) {
+  id: ID!
+  title: String!
+  message: String!
+  timestamp: AWSTimestamp
+  isRead: Boolean
+  toUserId: ID! @auth(rules: [
+    { allow: owner, ownerField: "toUserId", operations: [read, delete] },
+    { allow: private, operations: [create] }
+  ])
+  fromUserId: ID
+  storyId: ID
+  momentId: ID
+  storyName: String
+  storyImageUrl: AWSURL
+  inviteCode: String
+  isStoryJoined: Boolean
+  redirectUrl: AWSURL
+}
+
+# ============================================================================
+# REPORT MODEL
+# ============================================================================
+type Report @model @auth(rules: [
+  { allow: private, operations: [create, read] }
+]) {
+  id: ID!
+  name: String
+  userID: String!
+  email: AWSEmail!
+  reason: String!
+  reportedContent: String!
+  timestamp: AWSTimestamp
+}
+
+# ============================================================================
+# CUSTOM MUTATIONS (Lambda Functions)
+# ============================================================================
+type Mutation {
+  # Storage statistics tracking
+  storageStatistics(payload: StorageStatisticsPayload!): Boolean
+    @function(name: "StorageStatistics-${env}")
+
+  # GDPR compliance - soft delete user data
+  deleteUserData(payload: DeleteUserDataPayload!): Boolean
+    @function(name: "DeleteUserData-${env}")
+
+  # Send content report via email
+  sendEmail(payload: SendEmailPayload!): Boolean
+    @function(name: "SendEmail-${env}")
+
+  # Push notifications (future implementation)
+  sendNotification(payload: PushNotificationPayload!): Boolean
+    @function(name: "PushNotifications-${env}")
+}
+
+# ============================================================================
+# INPUT TYPES FOR CUSTOM MUTATIONS
+# ============================================================================
+input StorageStatisticsPayload {
+  userId: String!
+  s3Key: String!
+  actionType: String!  # "ADD" or "DELETE"
+}
+
+input DeleteUserDataPayload {
+  userId: String!
+}
+
+input SendEmailPayload {
+  name: String
+  userID: String!
+  reason: String!
+  reportedContent: String!
+}
+
+input PushNotificationPayload {
+  token: String!
+  service: PushNotificationService!
+  message: String!
+  title: String!
+}
+
+enum PushNotificationService {
+  APNS
+  GCM
+}

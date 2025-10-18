@@ -1,0 +1,21 @@
+{
+  "name": "A Moment With",
+  "short_name": "AMW",
+  "description": "We capture voices and make storytelling easy",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#280A32",
+  "background_color": "#FFFFFF",
+  "display": "standalone",
+  "start_url": "/"
+}

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "api": {
+      "amw": [
+        "Query",
+        "Mutation",
+        "Subscription"
+      ]
+    }
+  },
+  "lambdaLayers": []
+}

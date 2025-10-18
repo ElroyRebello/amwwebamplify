@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "api": {
+      "amw": [
+        "Mutation"
+      ]
+    },
+    "storage": {
+      "AMWStorage": [
+        "read"
+      ],
+      "StorageStatistics:@model(appsync)": [
+        "create",
+        "read",
+        "update",
+        "delete"
+      ]
+    }
+  },
+  "lambdaLayers": []
+}

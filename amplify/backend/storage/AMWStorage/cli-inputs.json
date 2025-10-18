@@ -1,0 +1,16 @@
+{
+  "resourceName": "AMWStorage",
+  "policyUUID": "04247f54",
+  "bucketName": "amwfed445c7fbd745b3b5ef40a0faf3f1af",
+  "storageAccess": "authAndGuest",
+  "guestAccess": [
+    "READ"
+  ],
+  "authAccess": [
+    "CREATE_AND_UPDATE",
+    "READ",
+    "DELETE"
+  ],
+  "triggerFunction": "NONE",
+  "groupAccess": {}
+}
